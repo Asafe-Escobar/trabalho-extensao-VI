@@ -5,6 +5,7 @@ import ChatPage from "./pages/ChatPage";
 import AtendentePage from "./pages/AtendentePage";
 import GestorPage from "./pages/GestorPage";
 import GuiaUso from "./components/GuiaUso";
+import StatusPage from "./pages/StatusPage";
 
 type Saude = { estado: "carregando" } | { estado: "ok"; modo: string } | { estado: "offline" };
 
@@ -71,6 +72,7 @@ export default function App() {
           </NavLink>
           <NavLink to="/atendente">Atendente</NavLink>
           <NavLink to="/gestor">Gestor</NavLink>
+          <NavLink to="/status">Status da API</NavLink>
         </nav>
         <div className="topo-status">
           <StatusRevgas />
@@ -83,6 +85,7 @@ export default function App() {
           <Route path="/" element={<ChatPage />} />
           <Route path="/atendente" element={<AtendentePage />} />
           <Route path="/gestor" element={<GestorPage />} />
+          <Route path="/status" element={<StatusPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

@@ -46,6 +46,7 @@ Essa opção de execução vale somente para esse processo, sem mudar a polític
 | Chat | http://127.0.0.1:5173/ | Fazer pedidos e tirar dúvidas |
 | Atendente | http://127.0.0.1:5173/atendente | Assumir e responder conversas |
 | Gestor | http://127.0.0.1:5173/gestor | Ver métricas, leads e consultas |
+| Status da API | http://127.0.0.1:5173/status | Monitoramento ao vivo dos serviços e rotas |
 | API | http://127.0.0.1:8000/docs | Explorar as rotas do backend |
 
 O iniciador usa **respostas por regras (`mock`)**, **ERP offline** e um banco demonstrativo separado em `backend/data/demo.db`. Não modifica o `.env`, não envia vendas à empresa e não ativa os webhooks de mensagens. Os dados ficam disponíveis entre reinicializações.
@@ -53,6 +54,14 @@ O iniciador usa **respostas por regras (`mock`)**, **ERP offline** e um banco de
 O endereço é local: funciona no computador que iniciou o projeto. Para apresentar ao grupo remotamente, compartilhe a tela. Ele não é um link público.
 
 ## Como usar cada tela
+
+### Status da API: confira tudo antes de apresentar
+
+Abra **Status da API** no menu superior ou acesse `/status`. O painel atualiza a cada 15 segundos e também tem o botão **Verificar agora**. Exibe o diagnóstico local de API, banco e índice de conhecimento, os modos da IA e do ERP e a configuração das automações.
+
+A tabela carrega todas as rotas publicadas em `/openapi.json`, com método e descrição. Consultas GET conhecidas são verificadas com código HTTP e tempo de resposta. Operações que criam/alteram dados e consultas que exigem um ID aparecem como **não executadas**. Respostas 401/403 aparecem como **protegidas**, sem afirmar que a operação interna está funcionando. O painel não solicita vendas nem envia mensagens.
+
+**Configurado não significa conectado:** não são feitas chamadas de teste ao Claude, ERP ou webhooks. Abra a legenda do painel para explicar códigos HTTP e estados de negócio durante o pitch. A interface mock também consulta o backend real nesta tela; se ele estiver desligado, a falha é exibida.
 
 ### Chat do cliente: faça um pedido
 

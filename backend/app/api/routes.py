@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 from datetime import date, timedelta
@@ -39,6 +40,39 @@ def _modo() -> str:
 @router.get("/health")
 def health():
     return {"ok": True, "modo_llm": _modo()}
+
+
+@router.get("/status", tags=["Monitoramento"])
+def status_sistema():
+    """Diagnostico local, sem chamar IA, ERP ou webhooks e sem expor credenciais."""
+    from datetime import datetime, timezone
+    from ..rag import index_info
+
+    t0 = time.perf_counter()
+    try:
+        with conn_rw() as c:
+            c.execute("SELECT 1").fetchone()
+        banco = {"estado": "ok", "detalhe": "SQLite respondeu a uma consulta de leitura."}
+    except Exception:
+        banco = {"estado": "erro", "detalhe": "Nao foi possivel consultar o banco de dados."}
+    indice = index_info()
+    modo = _modo()
+    chave_ia = bool(os.getenv("ANTHROPIC_API_KEY"))
+    erp_modo = config.REVGAS_MODO
+    servicos = {
+        "api": {"estado": "ok", "detalhe": "O backend recebeu e respondeu a esta verificacao."},
+        "banco": banco,
+        "rag": {"estado": "ok" if indice else "aguardando", "detalhe": "Indice de conhecimento disponivel." if indice else "Indice ainda nao disponivel; pode estar sendo preparado."},
+        "ia": {"estado": "demo" if modo == "mock" else "configurado" if chave_ia else "erro", "modo": modo,
+               "detalhe": "Respostas por regras, sem chamada externa." if modo == "mock" else "Chave configurada; conexao com Claude nao testada." if chave_ia else "Modo Anthropic sem chave configurada."},
+        "revgas": {"estado": "demo" if erp_modo in {"offline", "dryrun"} else "configurado" if config.REVGAS_API_KEY else "erro", "modo": erp_modo,
+                   "detalhe": "Vendas simuladas; nenhum envio real." if erp_modo in {"offline", "dryrun"} else "Modo real configurado; conexao externa nao testada."},
+        "nutricao": {"estado": "configurado" if config.N8N_WEBHOOK_URL else "desativado", "detalhe": "Webhook configurado; entrega nao testada." if config.N8N_WEBHOOK_URL else "Webhook de nutricao nao configurado."},
+        "handoff": {"estado": "configurado" if config.N8N_HANDOFF_WEBHOOK_URL else "desativado", "detalhe": "Webhook configurado; entrega nao testada." if config.N8N_HANDOFF_WEBHOOK_URL else "Aviso externo de atendimento nao configurado; a fila local continua funcionando."},
+    }
+    return {"ok": not any(s["estado"] == "erro" for s in servicos.values()),
+            "verificado_em": datetime.now(timezone.utc).isoformat(),
+            "latencia_ms": round((time.perf_counter() - t0) * 1000), "servicos": servicos}
 
 
 @router.post("/conversas")

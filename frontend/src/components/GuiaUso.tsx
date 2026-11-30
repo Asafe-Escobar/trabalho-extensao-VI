@@ -3,6 +3,11 @@ import { useLocation } from "react-router-dom";
 import { api, USE_MOCK } from "../api";
 
 const GUIAS = {
+  "/status": {
+    titulo: "Como apresentar o status da API",
+    passos: ["Clique em Verificar agora para consultar os servicos.", "Veja os cartoes: funcionando, demonstracao, configurado ou desativado.", "Confira HTTP e tempo de resposta de cada consulta; abra a legenda para explicar os codigos."],
+    dica: "O painel consulta sem criar pedidos ou mensagens. Uma integracao configurada ainda precisa de teste externo; rotas de escrita aparecem no inventario, mas nao sao executadas automaticamente.",
+  },
   "/": {
     titulo: "Como fazer um pedido",
     passos: ["Diga o produto e a quantidade: Quero 1 botijão de 13.", "Informe se tem botijão vazio, endereço e pagamento.", "Confira o resumo e só então responda Sim para confirmar."],

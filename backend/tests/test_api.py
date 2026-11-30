@@ -55,6 +55,34 @@ def test_health(client):
     assert client.get("/api/health").json() == {"ok": True, "modo_llm": "mock"}
 
 
+def test_status_sistema_sem_expor_segredos(client, monkeypatch):
+    monkeypatch.setattr(config, "N8N_WEBHOOK_URL", "https://privado.example/segredo-webhook")
+    monkeypatch.setattr(config, "REVGAS_API_KEY", "segredo-chave-erp")
+    j = client.get("/api/status").json()
+    assert j["ok"] is True
+    assert j["servicos"]["banco"]["estado"] == "ok"
+    assert j["servicos"]["ia"]["estado"] == "demo"
+    assert j["servicos"]["revgas"]["estado"] == "demo"
+    assert j["servicos"]["nutricao"]["estado"] == "configurado"
+    assert "segredo" not in str(j) and "privado.example" not in str(j)
+    assert j["verificado_em"] and j["latencia_ms"] >= 0
+
+
+def test_status_sistema_reporta_falha_do_banco(client, monkeypatch):
+    from contextlib import contextmanager
+    from app.api import routes
+
+    @contextmanager
+    def quebrado():
+        raise RuntimeError("senha-ou-caminho-interno")
+        yield
+
+    monkeypatch.setattr(routes, "conn_rw", quebrado)
+    j = client.get("/api/status").json()
+    assert j["ok"] is False and j["servicos"]["banco"]["estado"] == "erro"
+    assert "senha-ou-caminho-interno" not in str(j)
+
+
 def test_cors(client):
     r = client.options("/api/chat", headers={"Origin": "http://localhost:5173", "Access-Control-Request-Method": "POST"})
     assert r.headers.get("access-control-allow-origin") == "http://localhost:5173"

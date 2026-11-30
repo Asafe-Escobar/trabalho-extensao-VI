@@ -5,10 +5,11 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const saida = path.join(raiz, "node_modules", ".cache", "flow-smoke.mjs");
+for (const teste of ["smoke", "monitoramento"]) {
+const saida = path.join(raiz, "node_modules", ".cache", `flow-${teste}.mjs`);
 
 await build({
-  entryPoints: [path.join(raiz, "tests", "smoke.tsx")],
+  entryPoints: [path.join(raiz, "tests", `${teste}.tsx`)],
   bundle: true,
   platform: "node",
   format: "esm",
@@ -19,4 +20,5 @@ await build({
 });
 
 const r = spawnSync(process.execPath, [saida], { stdio: "inherit" });
-process.exit(r.status ?? 1);
+if (r.status !== 0) process.exit(r.status ?? 1);
+}
